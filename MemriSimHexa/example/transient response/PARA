@@ -1,0 +1,32 @@
+#model parameter
+BOX_X 		10				#
+BOX_Y 		10
+BOX_Z 		30 				#0->Z voltage increase
+niu_0	  	1e12
+time_limit  1e-3 			#the maximum timestep
+
+#environment parameter
+T  				300		#tempreture (K)
+
+#material parameter
+K  				25		#dielectric constant
+p0  			7.92		#dipole moment (D)(esu*cm)
+N_c				1e27	#carrier concentration	(m-3)
+miu				0.02		#carrier mobility (m2*V-1*s-1)
+m_star  		0.1		#electron effective mass
+phi_sb1  		3.		#schoktty barrier of TE (eV)
+phi_sb2  		3.		#schoktty barrier of BE (eV)
+E_b1  			1.		#formation energy barrier of oxygen vacancy (eV)
+E_b2  			1.4		#recombination energy barrier of oxygen vacancy (eV)
+#E_b3  			0.5		#recombination energy barrier of oxygen vacancy (eV)
+#ep_ratio		5e-2		#epsilon1 / epsilon2
+
+#test settings
+###You may change these settings before reading their definition.
+
+#compliance_current	1e-5
+extra_length1	2.		#extra length of interface1
+extra_length2	2.		#extra length of interface2
+alpha1			0e1		#coeff of surface potential
+alpha2			1e2		#coeff of bond potential	
+init_filament_length	30	

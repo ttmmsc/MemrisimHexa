@@ -1,0 +1,11 @@
+#
+OUT_POS		1		#output position
+OUT_IV		1		#output IV curve
+SETV		3		#max voltage of set
+RESETV		2.4		#max voltage of reset
+CYCLE		1
+MODE		2
+PULSE_TIME	500e-9
+
+WRITE		0
+READ		0

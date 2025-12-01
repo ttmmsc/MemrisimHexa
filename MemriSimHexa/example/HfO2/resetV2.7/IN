@@ -1,0 +1,13 @@
+#
+OUT_POS		1		#whether output position
+OUT_IV		1		#whether output IV curve
+SETV		3		#max voltage of set
+RESETV		2.7		#max voltage of reset
+CYCLE		1		#number of cycles
+
+#MODE		1		#1 | steady-state response; 2 | transient response
+#PULESE_TIME	0	#pulse time for transient response
+CAL_T		1		#whether calculate the temperature
+
+WRITE		0		#whether write the final structure
+READ		1		#whether read the final structure
