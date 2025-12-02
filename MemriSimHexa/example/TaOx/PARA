@@ -40,3 +40,16 @@ filament_size2			3
 #RLC_R			5e3
 #RLC_C			1e-4
 #RLC_L			1e-10
+
+#Interface layer parameters (metal-oxide interface)
+#interface_enable			0		#enable interface layer (0=disabled, 1=enabled)
+#interface_thickness1		1		#thickness of top interface layer (lattice units)
+#interface_thickness2		1		#thickness of bottom interface layer (lattice units)
+#interface_K1			10		#dielectric constant of top interface layer
+#interface_K2			10		#dielectric constant of bottom interface layer
+#interface_trap_density1	1e26		#trap density in top interface layer (m-3)
+#interface_trap_density2	1e26		#trap density in bottom interface layer (m-3)
+#interface_barrier1		0.5		#additional barrier height at top interface (eV)
+#interface_barrier2		0.5		#additional barrier height at bottom interface (eV)
+#interface_defect_energy	0.1		#interface defect formation energy (eV)
+#interface_variability		0.0		#interface variability factor (0-1)

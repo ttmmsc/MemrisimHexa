@@ -53,6 +53,19 @@ struct PARAMETER
 	double extra_resistance_length = 1.;			//extra length of interface1
 	double extra_tunnel_length = 1.;
 
+	//interface layer parameters (metal-oxide interface)
+	double interface_enable = 0.;			//enable interface layer (0=disabled, 1=enabled)
+	double interface_thickness1 = 1.;		//thickness of top interface layer (in lattice units)
+	double interface_thickness2 = 1.;		//thickness of bottom interface layer (in lattice units)
+	double interface_K1 = 10.;				//dielectric constant of top interface layer
+	double interface_K2 = 10.;				//dielectric constant of bottom interface layer
+	double interface_trap_density1 = 1e26;	//trap density in top interface layer (m-3)
+	double interface_trap_density2 = 1e26;	//trap density in bottom interface layer (m-3)
+	double interface_barrier1 = 0.5;		//additional barrier height at top interface (eV)
+	double interface_barrier2 = 0.5;		//additional barrier height at bottom interface (eV)
+	double interface_defect_energy = 0.1;	//interface defect formation energy (eV)
+	double interface_variability = 0.0;		//interface variability factor (0-1)
+
 	//event parameter
 	double alpha1 = 0;
 	double alpha2 = 1e1;

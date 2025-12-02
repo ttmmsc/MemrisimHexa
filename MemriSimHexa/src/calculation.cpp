@@ -32,6 +32,7 @@ void Calculate_elecfield()
 	{
 		double L = global.resistance_length[i][j];
 		double temp_V = para.volt_ratio * global.volt *(L) / (L + para.extra_resistance_length);
+
 		if (global.pot[i][j][k].status_Vo == -1)
 		{
 			double l1 = (double)k + 1;
@@ -47,7 +48,45 @@ void Calculate_elecfield()
 		{
 			for (int t = 0; t < para.BOX_Z; t++)
 			{
-				global.pot[i][j][t].potential = temp_V * (double)(t + 1) / (double)(para.BOX_Z + 1);
+				// Apply interface layer potential distribution if enabled
+				if (para.interface_enable > 0.5)
+				{
+					// Calculate equivalent capacitance for voltage divider
+					// C = epsilon * A / d, so V_i = V_total * (1/C_i) / sum(1/C_j)
+					double C_interface1 = para.interface_K1 / para.interface_thickness1;
+					double C_interface2 = para.interface_K2 / para.interface_thickness2;
+					double C_bulk = para.K / (para.BOX_Z - para.interface_thickness1 - para.interface_thickness2);
+
+					double inv_C_total = 1.0/C_interface2 + 1.0/C_bulk + 1.0/C_interface1;
+					double V_interface2 = temp_V / (C_interface2 * inv_C_total);
+					double V_bulk = temp_V / (C_bulk * inv_C_total);
+					double V_interface1 = temp_V / (C_interface1 * inv_C_total);
+
+					// Apply potential distribution with interface layers
+					if (t < para.interface_thickness2)
+					{
+						// Bottom interface layer
+						global.pot[i][j][t].potential = V_interface2 * ((double)t + 1) / (para.interface_thickness2 + 1);
+					}
+					else if (t >= para.BOX_Z - para.interface_thickness1)
+					{
+						// Top interface layer
+						double t_local = t - (para.BOX_Z - para.interface_thickness1) + 1;
+						global.pot[i][j][t].potential = V_interface2 + V_bulk + V_interface1 * t_local / (para.interface_thickness1 + 1);
+					}
+					else
+					{
+						// Bulk oxide region
+						double t_local = t - para.interface_thickness2 + 1;
+						double bulk_thickness = para.BOX_Z - para.interface_thickness1 - para.interface_thickness2;
+						global.pot[i][j][t].potential = V_interface2 + V_bulk * t_local / (bulk_thickness + 1);
+					}
+				}
+				else
+				{
+					// Original potential distribution (no interface layer)
+					global.pot[i][j][t].potential = temp_V * (double)(t + 1) / (double)(para.BOX_Z + 1);
+				}
 			}
 		}
 	}
@@ -347,27 +386,65 @@ double RLC_modification(double R, double L, double C, double t, double pulse_tim
 }
 
 double Calculate_Current()		//calculate current
-{	
+{
 	//some approximation
 	double phi = 0;
 	double extra_length = 0;
+	double interface_barrier = 0;
+	double interface_thickness = 0;
+
 	if (global.stage <= 2)
 	{
 		phi = para.phi_sb1;
+		if (para.interface_enable > 0.5)
+		{
+			interface_barrier = para.interface_barrier1;
+			interface_thickness = para.interface_thickness1;
+		}
 	}
 	else
 	{
 		phi = para.phi_sb2;
+		if (para.interface_enable > 0.5)
+		{
+			interface_barrier = para.interface_barrier2;
+			interface_thickness = para.interface_thickness2;
+		}
 	}
 	global.V_a = para.volt_ratio*global.volt;
-	
+
+	// Apply interface layer effects
+	double effective_phi = phi + interface_barrier;
+	double effective_extra_length = para.extra_resistance_length;
+
+	if (para.interface_enable > 0.5)
+	{
+		// Add interface layer resistance based on its properties
+		// R_interface = d / (sigma * A), where sigma depends on trap density
+		double interface_conductivity_ratio = para.interface_trap_density1 / para.N_c;
+		effective_extra_length += interface_thickness * (1.0 / interface_conductivity_ratio);
+
+		// Add variability to interface barrier
+		double variability_factor = 1.0 + para.interface_variability * (Ex_random() - 0.5) * 2.0;
+		effective_phi *= variability_factor;
+	}
+
 	double current_tunnel = 0;
 	double current_pf = 0;
 	for (int i = 0; i < para.BOX_X; ++i) for (int j = 0; j < para.BOX_Y; ++j)
 	{
 		double L = global.gap_length[i][j];
-		double J_T = Calculate_Elec_Tunelling(L, para.volt_ratio * global.volt, phi);
-		double J_P = Calculate_Poole_Frenkel_Emission(para.ep_ratio * para.volt_ratio * global.volt / (L + para.extra_resistance_length + 1e-3) / para.a0);
+
+		// Calculate tunneling current with interface barrier
+		double effective_gap = L;
+		if (para.interface_enable > 0.5)
+		{
+			effective_gap += interface_thickness;
+		}
+
+		double J_T = Calculate_Elec_Tunelling(effective_gap, para.volt_ratio * global.volt, effective_phi);
+		double J_P = Calculate_Poole_Frenkel_Emission(para.ep_ratio * para.volt_ratio * global.volt / (L + effective_extra_length + 1e-3) / para.a0);
+
 		current_tunnel += para.a0 * para.a0 * J_T;
 		current_pf += para.a0 * para.a0 * J_P;
 		global.J_line[i][j] = J_T * J_P / (J_T + J_P);
