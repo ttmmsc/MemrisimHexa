@@ -1,6 +1,9 @@
 #pragma once
 
 #include<algorithm>
+#include<cmath>
+using std::isinf;
+using std::isnan;
 #include<ctime>
 #include<fstream>
 #include<iostream>

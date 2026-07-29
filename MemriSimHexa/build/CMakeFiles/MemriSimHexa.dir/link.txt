@@ -1,0 +1,3 @@
+"C:\Program Files\CMake\bin\cmake.exe" -E rm -f CMakeFiles\MemriSimHexa.dir/objects.a
+"C:\Program Files\AnsysEM\v242\Win64\common\MinGW\bin\ar.exe" qc CMakeFiles\MemriSimHexa.dir/objects.a @CMakeFiles\MemriSimHexa.dir\objects1.rsp
+"C:\Program Files\AnsysEM\v242\Win64\common\MinGW\bin\c++.exe" -O3 -DNDEBUG -Wl,--whole-archive CMakeFiles\MemriSimHexa.dir/objects.a -Wl,--no-whole-archive -o MemriSimHexa.exe -Wl,--out-implib,libMemriSimHexa.dll.a -Wl,--major-image-version,0,--minor-image-version,0 @CMakeFiles\MemriSimHexa.dir\linkLibs.rsp

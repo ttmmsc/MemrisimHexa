@@ -279,7 +279,7 @@ void Init()
 			Calculate_Rate(a_event);
 			if (a_event.rate > 1e-20)
 				global.event.push_back(a_event);
-			if (isnan(a_event.rate))
+			if (std::isnan(a_event.rate))
 				std::cout << "event 1 error";
 		}
 		if (global.pot[i][j][k].status_Vo == -1)
@@ -297,8 +297,8 @@ void Init()
 				a_event.id[1][2] = -1;
 				Calculate_Rate(a_event);
 				if (a_event.rate > 1e-20)
-				global.event.push_back(a_event);
-				if (isnan(a_event.rate))
+					global.event.push_back(a_event);
+				if (std::isnan(a_event.rate))
 					std::cout << "event 2 error";
 			}
 			//diffusion
@@ -317,8 +317,8 @@ void Init()
 				a_event.id[1][2] = s[2];
 				Calculate_Rate(a_event);
 				if (a_event.rate > 1e-20)
-				global.event.push_back(a_event);
-				if (isnan(a_event.rate))
+					global.event.push_back(a_event);
+				if (std::isnan(a_event.rate))
 					std::cout << "event 3 error";
 			}
 		}

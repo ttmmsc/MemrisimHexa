@@ -168,7 +168,7 @@ double Calculate_Rate(EVENT& e)		//calculate event rate
 		double E_b1 = para.E_b1;
 		double F = atom1->field_strength[2];
 		e.rate = para.niu_0 * exp(-E_b1 / (cons.k_e * para.T)) * 2 * sinh(para.gamma*F);
-		if (isinf(e.rate)) e.rate = para.niu_0;
+		if (std::isinf(e.rate)) e.rate = para.niu_0;
 		if (para.gamma * F > E_b1 / (cons.k_e * para.T))
 			e.rate = para.niu_0;
 		return 1;
@@ -228,7 +228,7 @@ double Calculate_Rate(EVENT& e)		//calculate event rate
 		double alpha3 = para.alpha3;
 		double E_b = para.E_b3;
 		e.rate = para.niu_0 * exp(-(E_b) / (cons.k_e * atom1->T)) * 2 * sinh(alpha1 * ds + alpha2 * n + alpha3 * deltap);
-		if (isinf(e.rate))
+		if (std::isinf(e.rate))
 			std::cout << "event 3 inf";
 		return 3;
 	}

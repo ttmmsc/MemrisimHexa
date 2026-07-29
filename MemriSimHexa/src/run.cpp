@@ -116,7 +116,7 @@ void RUN::run()		//program run
 					if (global.stage <= 2) _cur = min(para.compliance_current, _cur);
 					double dt = Time_advancing();
 					double event_type = 0;
-					if (dt > para.time_limit || isnan(dt) || (global.stage <= 2 && _cur >= para.compliance_current))
+					if (dt > para.time_limit || std::isnan(dt) || (global.stage <= 2 && _cur >= para.compliance_current))
 						dt = para.time_limit;
 					else
 						event_type = Select_and_execution();
@@ -159,7 +159,7 @@ void RUN::run()		//program run
 				double _cur = Calculate_Current();
 				double dt = Time_advancing();
 				double event_type = 0;
-				if (dt > para.time_limit * setting_time || isnan(dt))
+				if (dt > para.time_limit * setting_time || std::isnan(dt))
 					dt = para.time_limit * setting_time;
 				else
 					event_type = Select_and_execution();
