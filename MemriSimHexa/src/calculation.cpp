@@ -157,6 +157,16 @@ int Calculater_surface_number(POT& a)	//number of suface increased
 	return n;
 }
 
+struct EFFECTIVE_MATERIAL { double E_b1, E_b2, E_b3, gamma; };
+
+EFFECTIVE_MATERIAL Get_material(int layer_id)	//per-layer barriers/gamma, or the flat para.* fields in legacy mode
+{
+	if (layer_id < 0 || layer_id >= (int)para.layers.size())
+		return { para.E_b1, para.E_b2, para.E_b3, para.gamma };
+	MATERIAL_LAYER& l = para.layers[layer_id];
+	return { l.E_b1, l.E_b2, l.E_b3, l.gamma };
+}
+
 double Calculate_Rate(EVENT& e)		//calculate event rate
 {
 	if (e.event_type == 1)
@@ -165,11 +175,12 @@ double Calculate_Rate(EVENT& e)		//calculate event rate
 		if (global.If_through&&global.stage >= 2) return 0;
 		POT* atom1 = &global.pot[e.id[0][0]][e.id[0][1]][e.id[0][2]];
 		POT* atom2 = &global.pot[e.id[0][0]][e.id[0][1]][e.id[0][2] + 1];
-		double E_b1 = para.E_b1;
+		EFFECTIVE_MATERIAL mat = Get_material(atom1->layer_id);
+		double E_b1 = mat.E_b1;
 		double F = atom1->field_strength[2];
-		e.rate = para.niu_0 * exp(-E_b1 / (cons.k_e * para.T)) * 2 * sinh(para.gamma*F);
+		e.rate = para.niu_0 * exp(-E_b1 / (cons.k_e * para.T)) * 2 * sinh(mat.gamma*F);
 		if (std::isinf(e.rate)) e.rate = para.niu_0;
-		if (para.gamma * F > E_b1 / (cons.k_e * para.T))
+		if (mat.gamma * F > E_b1 / (cons.k_e * para.T))
 			e.rate = para.niu_0;
 		return 1;
 	}
@@ -179,9 +190,10 @@ double Calculate_Rate(EVENT& e)		//calculate event rate
 		POT* atom1 = &global.pot[e.id[0][0]][e.id[0][1]][e.id[0][2]];
 		//double F = global.V_a / (e.id[0][2] + 1.) / para.a0;
 		double F = atom1->field_strength[2];
-		double E_b2 = para.E_b2;
-		double pp = para.niu_0 * exp(-E_b2 / (cons.k_e* para.T)) * 2 * sinh(para.gamma * F);
-		if (para.gamma * F > E_b2 / (cons.k_e * para.T))
+		EFFECTIVE_MATERIAL mat = Get_material(atom1->layer_id);
+		double E_b2 = mat.E_b2;
+		double pp = para.niu_0 * exp(-E_b2 / (cons.k_e* para.T)) * 2 * sinh(mat.gamma * F);
+		if (mat.gamma * F > E_b2 / (cons.k_e * para.T))
 			pp = para.niu_0;
 		e.rate = pp;
 	}
@@ -226,7 +238,7 @@ double Calculate_Rate(EVENT& e)		//calculate event rate
 		double alpha1 = para.alpha1;
 		double alpha2 = para.alpha2;
 		double alpha3 = para.alpha3;
-		double E_b = para.E_b3;
+		double E_b = Get_material(atom2->layer_id).E_b3;	//destination site's material governs the hop
 		e.rate = para.niu_0 * exp(-(E_b) / (cons.k_e * atom1->T)) * 2 * sinh(alpha1 * ds + alpha2 * n + alpha3 * deltap);
 		if (std::isinf(e.rate))
 			std::cout << "event 3 inf";

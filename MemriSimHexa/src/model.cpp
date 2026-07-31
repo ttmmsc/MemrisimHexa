@@ -11,6 +11,27 @@ void Global_init()
 	para.Epsilon = para.K * cons.Epsilon0;
 	para.gamma = para.p0 * (para.K + 2.) / 3. / cons.k / para.T;
 
+	//multilayer validation and per-layer gamma
+	if (!para.layers.empty())
+	{
+		if (para.num_layers_declared > 0 && (size_t)para.num_layers_declared != para.layers.size())
+		{
+			std::cout << "PARA FILE ERROR: NUM_LAYERS does not match the number of LAYER* blocks provided!!!" << std::endl;
+			exit(0);
+		}
+		int thickness_sum = 0;
+		for (auto& l : para.layers)
+		{
+			thickness_sum += l.thickness;
+			l.gamma = l.p0 * (l.K + 2.) / 3. / cons.k / para.T;
+		}
+		if (thickness_sum != para.BOX_Z)
+		{
+			std::cout << "PARA FILE ERROR: sum of LAYER*_THICK does not equal BOX_Z!!!" << std::endl;
+			exit(0);
+		}
+	}
+
 	//global variable init
 	global.pot.resize(para.BOX_X);
 	global.J_line.resize(para.BOX_X);
@@ -31,6 +52,17 @@ void Global_init()
 	{
 		global.pot[i][j][k].x = i; global.pot[i][j][k].y = j; global.pot[i][j][k].z = k;
 	}
+	if (!para.layers.empty())
+	{
+		//assign layer_id by cumulative thickness, layer 0 nearest z=0 (top electrode side)
+		std::vector<int> layer_of_z(para.BOX_Z, -1);
+		int z = 0;
+		for (size_t l = 0; l < para.layers.size(); ++l)
+			for (int t = 0; t < para.layers[l].thickness && z < para.BOX_Z; ++t, ++z)
+				layer_of_z[z] = (int)l;
+		for (int i = 0; i < para.BOX_X; ++i) for (int j = 0; j < para.BOX_Y; ++j) for (int k = 0; k < para.BOX_Z; ++k)
+			global.pot[i][j][k].layer_id = layer_of_z[k];
+	}
 	for (int i = para.BOX_X / 2 - (int)(para.filament_size1/2); i < para.BOX_X / 2 + (int)para.filament_size1 / 2; ++i) for (int j = para.BOX_Y / 2 - (int)(para.filament_size2 / 2); j < para.BOX_Y / 2 + (int)(para.filament_size2 / 2); ++j) for (int k = 0; k < para.init_filament_length; ++k)
 		if (In_Box(i, j, para.BOX_Z - 1 - k))
 			global.pot[i][j][para.BOX_Z - 1 - k].status_Vo = -1;
@@ -44,6 +76,7 @@ void Reverse_id()		//mirror reverse along z
 			{
 				int z = para.BOX_Z;
 				std::swap(global.pot[i][j][z - k - 1].status_Vo, global.pot[i][j][k].status_Vo);
+				std::swap(global.pot[i][j][z - k - 1].layer_id, global.pot[i][j][k].layer_id);
 			}
 }
 

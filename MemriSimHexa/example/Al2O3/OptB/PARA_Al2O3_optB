@@ -1,0 +1,40 @@
+#model parameter
+BOX_X 			10		#simulation box size
+BOX_Y 			10
+BOX_Z 			10 		#0->Z voltage increase
+niu_0	  		1e13		#pre-exponential factor
+time_limit  		0.1 		#the maximum timestep
+
+#environment parameter
+T  			300		#tempreture (K)
+
+#material parameter
+#a0			5.411e-10	#lattice constant
+K  			25		#dielectric constant
+p0  			7.92		#dipole moment (D)(esu*cm)
+N_c			1e27		#carrier concentration	(m-3)
+miu			0.02		#carrier mobility (m2*V-1*s-1)
+m_star  		0.1		#electron effective mass (m0)
+#kappa			1.1e3		#thermal conductivity
+phi_sb1  		1		#schoktty barrier of TE (eV)
+phi_sb2  		1		#schoktty barrier of BE (eV)
+#trap_barrier		.1		#trap barrier height (eV)
+E_b1  			1.7		#formation energy barrier of oxygen vacancy (eV)
+E_b2  			1.9		#recombination energy barrier of oxygen vacancy (eV)
+#E_b3  			0.5		#diffusion energy barrier of oxygen vacancy (eV)
+#ep_ratio		5e-2		#epsilon1 / epsilon2
+
+#test settings
+###You may change these settings before reading their definition.
+
+compliance_current	1e-5
+extra_tunnel_length	1.		#extra length of tunnelling
+extra_resistance_length	2.		#extra length of external resistance
+alpha1			0e1		#coeff of surface potential
+alpha2			0e-4		#coeff of bond potential	
+init_filament_length	10		#inital filament length
+
+#RLC modification
+#RLC_R			5e3
+#RLC_C			1e-4
+#RLC_L			1e-10

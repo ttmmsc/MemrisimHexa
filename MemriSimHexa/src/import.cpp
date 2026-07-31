@@ -60,6 +60,28 @@ void read_in()
 		else if (a == "volt_ratio") para.volt_ratio = b;
 		else if (a == "filament_size1") para.filament_size1 = b;
 		else if (a == "filament_size2") para.filament_size2 = b;
+		else if (a == "NUM_LAYERS") para.num_layers_declared = (int)b;
+		else if (a.rfind("LAYER", 0) == 0 && a.find('_') != std::string::npos)
+		{
+			size_t sep = a.find('_');
+			int idx = std::stoi(a.substr(5, sep - 5)) - 1;	//LAYER1 -> index 0
+			std::string field = a.substr(sep + 1);
+			if (idx < 0)
+			{
+				std::cout << "WARNING: LAYER INDEX MUST BE >= 1" << std::endl;
+			}
+			else
+			{
+				if ((size_t)idx >= para.layers.size()) para.layers.resize(idx + 1);
+				if (field == "THICK") para.layers[idx].thickness = (int)b;
+				else if (field == "K") para.layers[idx].K = b;
+				else if (field == "p0") para.layers[idx].p0 = b * 3.33564e-30;
+				else if (field == "E_b1") para.layers[idx].E_b1 = b;
+				else if (field == "E_b2") para.layers[idx].E_b2 = b;
+				else if (field == "E_b3") para.layers[idx].E_b3 = b;
+				else std::cout << "WARNING: PARA DATA NOT READ" << std::endl;
+			}
+		}
 		else std::cout << "WARNING: PARA DATA NOT READ" << std::endl;
 		in.seekg(-1, std::ios::cur);
 		getline(in, a);

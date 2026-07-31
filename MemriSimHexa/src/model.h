@@ -11,6 +11,7 @@ struct POT
 	int x = 0;
 	int y = 0;
 	int z = 0;
+	int layer_id = -1;			//-1: legacy/no-layers mode, use flat para.* fields
 	double neighbor_num[cons.max_neighbor_distance*cons.max_neighbor_distance + 1];
 	double T = para.T;
 };

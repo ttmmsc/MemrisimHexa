@@ -1,0 +1,52 @@
+#model parameter
+BOX_X 		10				#simulation box size
+BOX_Y 		10
+BOX_Z 		30 				#0->Z voltage increase
+niu_0	  	1e13		#pre-exponential factor
+time_limit  1e-3 			#the maximum timestep
+
+#environment parameter
+T  				300		#tempreture (K)
+
+#material parameter - legacy/effective values, still used by the transport
+#calculation (electron tunneling + Poole-Frenkel), which is not yet
+#per-layer in this pass. kMC energetics below (LAYER1_*/LAYER2_*) are
+#what actually differ by material for filament formation/growth.
+K  				25		#dielectric constant
+p0  			7.92	#dipole moment (D)(esu*cm)
+N_c				1e27	#carrier concentration	(m-3)
+miu				0.02	#carrier mobility (m2*V-1*s-1)
+m_star  		0.1		#electron effective mass (m0)
+phi_sb1  		.3		#schoktty barrier of TE (eV)
+phi_sb2  		.3		#schoktty barrier of BE (eV)
+
+#multilayer parameter - Ti/TaOx/HfO2/Pt stack.
+#Layer 1 (TaOx) sits nearest z=0 (top electrode / Ti side).
+#Layer 2 (HfO2) sits nearest z=BOX_Z-1 (bottom electrode / Pt side).
+#Each layer gets its own kMC formation/recombination/diffusion barriers
+#and dielectric/dipole terms, so the filament forms and grows at a
+#different rate in each material instead of using one shared E_b1/E_b2/E_b3.
+NUM_LAYERS		2
+
+LAYER1_THICK	15
+LAYER1_K		10.3
+LAYER1_p0		10.0
+LAYER1_E_b1		1.3		#TaOx formation barrier (eV)
+LAYER1_E_b2		1.5		#TaOx recombination barrier (eV)
+LAYER1_E_b3		0.5		#TaOx diffusion barrier (eV)
+
+LAYER2_THICK	15
+LAYER2_K		25
+LAYER2_p0		7.92
+LAYER2_E_b1		1.6		#HfO2 formation barrier (eV)
+LAYER2_E_b2		1.7		#HfO2 recombination barrier (eV)
+LAYER2_E_b3		0.5		#HfO2 diffusion barrier (eV)
+
+#test settings
+###You may change these settings before reading their definition.
+
+extra_tunnel_length	1.		#extra length of tunnelling
+extra_resistance_length	4.		#extra length of external resistance
+alpha1			0e1		#coeff of surface potential
+alpha2			1e0		#coeff of bond potential
+init_filament_length	0	#inital filament length

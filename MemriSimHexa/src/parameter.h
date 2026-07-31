@@ -1,4 +1,17 @@
 #pragma once
+#include<vector>
+
+struct MATERIAL_LAYER
+{
+	int thickness = 0;			//thickness in unit cells along Z, starting at z=0
+	double K = 0;				//dielectric constant
+	double p0 = 0;				//dipole moment
+	double E_b1 = 0;			//formation barrier of oxygen vacancy
+	double E_b2 = 0;			//recombination barrier of oxygen vacancy
+	double E_b3 = 0;			//diffusion barrier of oxygen vacancy
+	double gamma = 0;			//p0*(K+2)/3kT, derived once layers are parsed
+};
+
 struct CONSTANT
 {
 	//physic constant
@@ -72,5 +85,9 @@ struct PARAMETER
 
 	double filament_size1 = 3;
 	double filament_size2 = 3;
+
+	//multilayer parameter (empty = legacy single-material mode, use the flat fields above)
+	std::vector<MATERIAL_LAYER> layers;
+	int num_layers_declared = 0;	//value of NUM_LAYERS key, for validation only
 };
 extern PARAMETER para;

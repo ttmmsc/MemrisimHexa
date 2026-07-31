@@ -26,7 +26,7 @@ void Export_pos(std::string name)		//export structure
 	out << "0 " << para.BOX_X * CUB[0][0] << std::endl;
 	out << "0 " << para.BOX_Y * CUB[1][1] << std::endl;
 	out << "0 " << para.BOX_Z * CUB[2][2] << std::endl;
-	out << "ITEM: ATOMS id type x y z potential field tempereture neighbor_num" << std::endl;
+	out << "ITEM: ATOMS id type x y z potential field tempereture neighbor_num layer_id" << std::endl;
 	atom__num = 1;
 	for (int k = 0; k < para.BOX_Z; k++) for (int j = 0; j < para.BOX_Y; j++) for (int i = 0; i < para.BOX_X; i++)
 	{
@@ -39,6 +39,7 @@ void Export_pos(std::string name)		//export structure
 			<< para.gamma * global.pot[i][j][k].field_strength[2] << "  "
 			<< global.pot[i][j][k].T << "  "
 			<< global.pot[i][j][k].neighbor_num[1] << "  "
+			<< global.pot[i][j][k].layer_id << "  "
 			<< std::endl;
 		atom__num++;
 	}
@@ -55,9 +56,12 @@ void Export_iv(double time, double volt, double current, std::string name)	//exp
 void Export_POT(std::string name)
 {
 	std::ofstream out(name, std::ios::trunc);
+	bool multilayer = !para.layers.empty();
 	for (int i = 0; i < para.BOX_X; ++i) for (int j = 0; j < para.BOX_Y; ++j) for (int k = 0; k < para.BOX_Z; ++k)
 	{
-		out << global.pot[i][j][k].potential << "\t" << global.pot[i][j][k].status_Vo << std::endl;
+		out << global.pot[i][j][k].potential << "\t" << global.pot[i][j][k].status_Vo;
+		if (multilayer) out << "\t" << global.pot[i][j][k].layer_id;
+		out << std::endl;
 	}
 	out.close();
 }
@@ -65,12 +69,14 @@ void Export_POT(std::string name)
 void Read_POT(std::string name)
 {
 	std::ifstream in(name);
+	bool multilayer = !para.layers.empty();
 	for (int i = 0; i < para.BOX_X; ++i) for (int j = 0; j < para.BOX_Y; ++j) for (int k = 0; k < para.BOX_Z; ++k)
 	{
 		in >> global.pot[i][j][k].potential;
 		//if (global.pot[i][j][k].status_Vo == -1)
 		//	global.pot[i][j][k].status_Vo = global.pot[i][j][k].status_Vo;
 		in >> global.pot[i][j][k].status_Vo;
+		if (multilayer) in >> global.pot[i][j][k].layer_id;
 	}
 	in.close();
 }
