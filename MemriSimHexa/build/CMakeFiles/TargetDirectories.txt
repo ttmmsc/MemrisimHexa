@@ -1,3 +1,0 @@
-C:/Users/Public/Documents/Projects/MemrisimHexa/MemriSimHexa/build/CMakeFiles/MemriSimHexa.dir
-C:/Users/Public/Documents/Projects/MemrisimHexa/MemriSimHexa/build/CMakeFiles/edit_cache.dir
-C:/Users/Public/Documents/Projects/MemrisimHexa/MemriSimHexa/build/CMakeFiles/rebuild_cache.dir

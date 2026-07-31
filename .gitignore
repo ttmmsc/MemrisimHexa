@@ -1,0 +1,7 @@
+# Build artifacts
+MemriSimHexa/build/
+MemriSimHexa/build_baseline/
+
+# Python
+__pycache__/
+*.pyc
